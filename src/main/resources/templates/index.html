@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Javeiro Notes</title>
+  <link href="/css/output.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+  <div class="max-w-xl mx-auto">
+    <div th:if="${success}" class="mb-4 p-3 bg-green-100 border border-green-300 text-green-800 rounded">
+      <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="mb-4 p-3 bg-red-100 border border-red-300 text-red-800 rounded">
+      <span th:text="${error}"></span>
+    </div>
+  </div>
+  <div class="max-w-xl mx-auto bg-white rounded shadow p-6">
+    <div class="flex items-center justify-between mb-4">
+  <h1 class="text-3xl font-extrabold tracking-tight text-blue-700 flex items-center gap-2">
+    <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.121 2.121 0 013 3l-11 11a2.121 2.121 0 01-3-3l11-11z"/></svg>
+    Javeiro Notes
+  </h1>
+  <span class="text-xs text-gray-400">feito com Spring Boot + Tailwind</span>
+</div>
+    <form th:action="@{/notes}" method="post" class="mb-6 flex gap-2">
+  <input id="noteInput" name="content" th:value="${note?.content}" required maxlength="255"
+    placeholder="Escreva algo inspirador..." autocomplete="off"
+    class="flex-1 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 transition"/>
+  <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Salvar</button>
+  <button type="button" onclick="document.getElementById('noteInput').value=''" class="bg-gray-200 text-gray-600 px-3 py-2 rounded hover:bg-gray-300 transition" title="Limpar campo">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+  </button>
+</form>
+<script>
+  // Fade out feedback messages após 2.5s
+  setTimeout(() => {
+    document.querySelectorAll('[th\\:if]')?.forEach(el => {
+      if (el.textContent.trim().length > 0) {
+        el.classList.add('opacity-0','transition-opacity','duration-700');
+        setTimeout(()=>el.remove(),700);
+      }
+    });
+  }, 2500);
+</script>
+    <div th:if="${notes != null && !notes.isEmpty()}">
+      <ul>
+        <li th:each="n : ${notes}" class="mb-2 flex justify-between items-center border-b pb-1 group hover:bg-blue-50 transition">
+          <span th:text="${n.content}" class="flex-1"></span>
+          <form th:action="@{/notes/{id}(id=${n.id})}" method="post" th:object="${n}" class="ml-2">
+            <input type="hidden" name="_method" value="delete" />
+            <button type="submit" class="text-red-400 hover:text-white hover:bg-red-500 rounded p-1 transition flex items-center gap-1 text-xs" title="Remover nota">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              Remover
+            </button>
+          </form>
+        </li>
+      </ul>
+    </div>
+    <div th:if="${notes == null || notes.isEmpty()}">
+  <div class="flex flex-col items-center text-gray-400 py-8">
+    <svg class="w-12 h-12 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2a2 2 0 012-2h2a2 2 0 012 2v2m-6 4h6a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v12a2 2 0 002 2zm2-10h4"/></svg>
+    <p>Nenhuma nota cadastrada ainda.<br><span class="text-xs">Que tal criar a primeira?</span></p>
+  </div>
+</div>
+  </div>
+</body>
+</html>
